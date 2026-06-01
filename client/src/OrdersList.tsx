@@ -3,6 +3,7 @@ import type { Order } from './App';
 
 interface Props {
   orders: Order[];
+  selectedStatus: 'all' | 'received' | 'in_cleaning' | 'ready' | 'delivered';
 }
 
 const statusLabel: Record<string, string> = {
@@ -12,14 +13,40 @@ const statusLabel: Record<string, string> = {
   delivered: 'Delivered',
 };
 
-export const OrdersList: React.FC<Props> = ({ orders }) => {
+export const OrdersList: React.FC<Props> = ({ orders, selectedStatus }) => {
   if (orders.length === 0) {
     return <p>No active orders.</p>;
   }
 
+  // Filter garments for each order based on selectedStatus
+  const ordersWithFilteredGarments = orders
+    .map((order) => ({
+      ...order,
+      garments: order.garments.filter(
+        (g) => selectedStatus === 'all' || g.status === selectedStatus
+      ),
+    }))
+    .filter((order) => order.garments.length > 0);
+
+  if (ordersWithFilteredGarments.length === 0) {
+    return (
+      <p style={{
+        color: '#666',
+        fontStyle: 'italic',
+        padding: '1rem',
+        border: '1px dashed #ccc',
+        borderRadius: 4,
+        backgroundColor: '#fafafa',
+        textAlign: 'center'
+      }}>
+        No garments found with the status "{statusLabel[selectedStatus] ?? selectedStatus}".
+      </p>
+    );
+  }
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      {orders.map((order) => (
+      {ordersWithFilteredGarments.map((order) => (
         <div
           key={order.id}
           style={{

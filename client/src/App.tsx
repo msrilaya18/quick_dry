@@ -18,6 +18,9 @@ export const App: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [selectedStatus, setSelectedStatus] = useState<
+    'all' | 'received' | 'in_cleaning' | 'ready' | 'delivered'
+  >('all');
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -44,9 +47,39 @@ export const App: React.FC = () => {
     <div style={{ padding: '1rem', fontFamily: 'sans-serif' }}>
       <h1>QDC Mini Dashboard</h1>
       <p>Simple view of active orders and garments.</p>
+      
+      <div style={{ marginBottom: '1.5rem' }}>
+        <label htmlFor="status-filter" style={{ marginRight: '0.5rem', fontWeight: 'bold' }}>
+          Filter garments by status:
+        </label>
+        <select
+          id="status-filter"
+          value={selectedStatus}
+          onChange={(e) =>
+            setSelectedStatus(
+              e.target.value as 'all' | 'received' | 'in_cleaning' | 'ready' | 'delivered'
+            )
+          }
+          style={{
+            padding: '0.4rem 0.6rem',
+            fontSize: '0.95rem',
+            borderRadius: 4,
+            border: '1px solid #ccc',
+            backgroundColor: '#fff',
+            cursor: 'pointer',
+          }}
+        >
+          <option value="all">All Statuses</option>
+          <option value="received">Received</option>
+          <option value="in_cleaning">In Cleaning</option>
+          <option value="ready">Ready for Pickup</option>
+          <option value="delivered">Delivered</option>
+        </select>
+      </div>
+
       {loading && <p>Loading orders...</p>}
       {error && <p style={{ color: 'red' }}>Error: {error}</p>}
-      {!loading && !error && <OrdersList orders={orders} />}
+      {!loading && !error && <OrdersList orders={orders} selectedStatus={selectedStatus} />}
     </div>
   );
 };
